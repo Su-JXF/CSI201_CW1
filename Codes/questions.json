@@ -1,0 +1,175 @@
+{
+  "schema_version": 1,
+  "quizzes": [
+    {
+      "quiz_id": "application-layer",
+      "title": "Application Layer",
+      "description": "Six questions on processes, sockets, HTTP, DNS and email.",
+      "questions": [
+        {
+          "question_id": "APP001",
+          "text": "Which interface does an application process use to send and receive messages through the network?",
+          "options": {
+            "A": "Socket",
+            "B": "Router",
+            "C": "Cookie",
+            "D": "Cache"
+          },
+          "answer": "A",
+          "time_limit": 20,
+          "points": 100
+        },
+        {
+          "question_id": "APP002",
+          "text": "In the client-server architecture, which host must be always on?",
+          "options": {
+            "A": "The client",
+            "B": "The server",
+            "C": "Both hosts",
+            "D": "Neither host"
+          },
+          "answer": "B",
+          "time_limit": 20,
+          "points": 100
+        },
+        {
+          "question_id": "APP003",
+          "text": "Which protocol maps a host name to an IP address?",
+          "options": {
+            "A": "SMTP",
+            "B": "HTTP",
+            "C": "DNS",
+            "D": "IMAP"
+          },
+          "answer": "C",
+          "time_limit": 20,
+          "points": 100
+        },
+        {
+          "question_id": "APP004",
+          "text": "HTTP itself is stateless. What do Web applications use to add state?",
+          "options": {
+            "A": "Cookies",
+            "B": "Checksums",
+            "C": "Port numbers",
+            "D": "Datagrams"
+          },
+          "answer": "A",
+          "time_limit": 20,
+          "points": 100
+        },
+        {
+          "question_id": "APP005",
+          "text": "Which protocol transfers email between mail servers?",
+          "options": {
+            "A": "IMAP",
+            "B": "DNS",
+            "C": "HTTP",
+            "D": "SMTP"
+          },
+          "answer": "D",
+          "time_limit": 20,
+          "points": 100
+        },
+        {
+          "question_id": "APP006",
+          "text": "Which socket type gives the application a reliable byte stream?",
+          "options": {
+            "A": "SOCK_DGRAM",
+            "B": "SOCK_STREAM",
+            "C": "A UDP socket",
+            "D": "A raw IP socket"
+          },
+          "answer": "B",
+          "time_limit": 20,
+          "points": 200
+        }
+      ]
+    },
+    {
+      "quiz_id": "transport-layer",
+      "title": "Transport Layer",
+      "description": "Six questions on UDP, TCP, ports and reliable data transfer.",
+      "questions": [
+        {
+          "question_id": "TRA001",
+          "text": "Which transport protocol provides reliable, in-order byte-stream delivery?",
+          "options": {
+            "A": "UDP",
+            "B": "TCP",
+            "C": "IP",
+            "D": "ICMP"
+          },
+          "answer": "B",
+          "time_limit": 20,
+          "points": 100
+        },
+        {
+          "question_id": "TRA002",
+          "text": "What does the transport layer use to deliver data to the correct socket on a host?",
+          "options": {
+            "A": "MAC addresses",
+            "B": "Host names",
+            "C": "Port numbers",
+            "D": "Cookies"
+          },
+          "answer": "C",
+          "time_limit": 20,
+          "points": 100
+        },
+        {
+          "question_id": "TRA003",
+          "text": "How many values identify a connected TCP socket?",
+          "options": {
+            "A": "One",
+            "B": "Two",
+            "C": "Three",
+            "D": "Four"
+          },
+          "answer": "D",
+          "time_limit": 20,
+          "points": 100
+        },
+        {
+          "question_id": "TRA004",
+          "text": "Which statement about UDP is correct?",
+          "options": {
+            "A": "It needs a handshake before data is sent",
+            "B": "It guarantees ordered delivery",
+            "C": "It may lose or reorder datagrams",
+            "D": "It preserves a byte stream"
+          },
+          "answer": "C",
+          "time_limit": 20,
+          "points": 100
+        },
+        {
+          "question_id": "TRA005",
+          "text": "Which TCP server call returns a new connected socket for one client?",
+          "options": {
+            "A": "bind()",
+            "B": "listen()",
+            "C": "accept()",
+            "D": "connect()"
+          },
+          "answer": "C",
+          "time_limit": 20,
+          "points": 100
+        },
+        {
+          "question_id": "TRA006",
+          "text": "Why does an application protocol over TCP need message framing?",
+          "options": {
+            "A": "TCP does not preserve message boundaries",
+            "B": "TCP loses data",
+            "C": "TCP reorders bytes",
+            "D": "TCP has no port numbers"
+          },
+          "answer": "A",
+          "time_limit": 30,
+          "points": 200
+        }
+      ]
+    }
+  ]
+}
