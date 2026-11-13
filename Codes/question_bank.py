@@ -128,4 +128,6 @@ def load_question_bank(path):
         bank = json.loads(text)
     except ValueError as error:
         _fail(path, "file is not valid JSON (%s)" % error)
+    except RecursionError:
+        _fail(path, "file is nested too deeply")
     return validate_question_bank(bank)

@@ -28,7 +28,7 @@ server reads the questions from a local JSON file and controls rooms, timing and
 has no graphical interface, no database and no third-party package.
 
 **Principal outcome.** All six required tasks are implemented. In the official Docker image the
-automated test suite of 54 tests passes `[EVIDENCE E1: output of the test command]`.
+automated test suite of 57 tests passes `[EVIDENCE E1: output of the test command]`.
 
 **Known limitations.** All state is in memory; there is no authentication or encryption; a user who
 leaves a running quiz cannot rejoin it; the client shows no live countdown. Section 12 gives details.
@@ -106,7 +106,7 @@ image and the behaviour can be shown through the submitted client and server.
 | Requirement | Design element | Verification (Section 9) |
 |---|---|---|
 | FR-01, FR-04 | `server.py`: `parse_args`, `main` | T-CLI-4, T-CLI-3 |
-| FR-02, FR-03 | `question_bank.py`; `main` validates before `QuizServer.start` | T-QB-1..16, T-CLI-1, T-CLI-2 |
+| FR-02, FR-03 | `question_bank.py`; `main` validates before `QuizServer.start` | T-QB-1..18, T-CLI-1, T-CLI-2 |
 | FR-05 | `QuizServer.shutdown` | T-CLI-4, T-SRV-20 |
 | FR-06 | `client.py`: `main`; `handle_login` | T-SRV-1, T-CLI-6 |
 | FR-07 | `handle_login`, `QuizServer.users` | T-SRV-1, T-SRV-4, T-CLI-5 |
@@ -546,10 +546,10 @@ In addition the team ran manual tests with several terminals. `[TEAM: describe t
 | T-PRO-9 | `EnvelopeTests` (3 tests) | Valid envelopes accepted; each invalid field rejected | |
 | T-QB-1..4 | `ValidBankTests` (4 tests) | Minimal bank, submitted bank, extra members and boundary values are valid | |
 | T-QB-5..10 | `InvalidBankTests` (6 tests) | Each missing member, wrong type, range violation and duplicate ID is rejected | |
-| T-QB-11..16 | `FileTests` (6 tests) | Missing, empty, over 1 MB, malformed JSON and non-UTF-8 files are rejected | |
+| T-QB-11..18 | `FileTests` (8 tests) | Missing, empty, over 1 MB, malformed JSON, very deeply nested JSON, a directory and non-UTF-8 files are rejected; none of them crashes the server | |
 | T-SRV-1 | `test_login_and_duplicates` | Duplicate ID and duplicate name rejected; first user unaffected | |
 | T-SRV-2 | `test_request_before_login_is_rejected` | `NOT_LOGGED_IN` | |
-| T-SRV-3 | `test_invalid_identity_fields` | `INVALID_MESSAGE` | |
+| T-SRV-3 | `test_invalid_identity_fields`, `test_any_printable_id_and_name_are_accepted` | Empty, blank, non-string, control-character and over-64-character IDs and names: `INVALID_MESSAGE`. Numeric IDs, IDs with `.` or `@`, spaces and non-ASCII names are accepted | |
 | T-SRV-4 | `test_id_is_free_again_after_logout` | The same ID can log in again | |
 | T-SRV-5 | `test_quiz_catalogue_hides_questions` | Only public metadata, in file order | |
 | T-SRV-6 | `test_create_join_list_and_players` | Room workflow and error codes; host is notified | |

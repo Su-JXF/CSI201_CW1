@@ -57,7 +57,7 @@ Run the tests:
 
 ## Rules and assumptions
 
-- **Identity.** User ID: 1-32 letters, digits, `_` or `-`. Display name: 1-32 visible characters.
+- **Identity.** User ID and display name: 1-64 printable characters each, not only spaces (the task sheet sets no format).
   Both must be unique among the active users. A duplicate is rejected (`DUPLICATE_USER`,
   `DUPLICATE_NAME`) and the first user is not affected. An ID is free again after its user disconnects.
 - **Rooms.** The creator is the host. A room holds at most 10 players and can be joined only before
