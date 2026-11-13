@@ -423,7 +423,7 @@ events and responses may arrive in any interleaving; the client matches a respon
 | 3 | | `JOIN_ROOM_RESPONSE` -> | <- `JOIN_ROOM_REQUEST` |
 | 4 | <- `PLAYER_STATUS_EVENT` | | |
 | 5 | `READY_REQUEST` -> | responses; `PLAYER_STATUS_EVENT` to the other player | <- `READY_REQUEST` |
-| 6 | `START_QUIZ_REQUEST` -> | <- `START_QUIZ_RESPONSE`; `QUIZ_STARTED_EVENT` to both | |
+| 6 | `START_QUIZ_REQUEST` -> | <- `START_QUIZ_RESPONSE`; `QUIZ_STARTED_EVENT` to both | The response is sent by the request thread and the event by the quiz thread, so their order is not fixed; the client matches the response by `request_id` |
 
 `[FIGURE 6: sequence diagram - one question with a correct, a late and a duplicate answer (table below).]`
 
