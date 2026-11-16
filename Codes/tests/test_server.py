@@ -50,9 +50,19 @@ class IdentityTests(ServerTestCase):
 
     def test_invalid_identity_fields(self):
         client = self.client()
-        for payload in ({}, {"user_id": "bad id", "name": "A"}, {"user_id": "u1", "name": ""},
-                        {"user_id": 5, "name": "A"}, {"user_id": "u1", "name": " A "}):
+        for payload in ({}, {"user_id": "", "name": "A"}, {"user_id": "u1", "name": ""},
+                        {"user_id": 5, "name": "A"}, {"user_id": "u1", "name": None},
+                        {"user_id": "   ", "name": "A"}, {"user_id": "u1", "name": "a\nb"},
+                        {"user_id": "x" * 65, "name": "A"}, {"user_id": "u1", "name": "n" * 65}):
             self.assertEqual(client.code("LOGIN_REQUEST", payload), "INVALID_MESSAGE")
+
+    def test_any_printable_id_and_name_are_accepted(self):
+        # The task sheet defines no format, so IDs such as these must work.
+        for user_id, name in (("2362272", "Alice Smith"), ("student.01@xjtlu", "\u5c0f\u660e"),
+                              ("a b", "x" * 64), ("u" * 64, "caf\u00e9")):
+            client = self.client()
+            self.assertEqual(client.request("LOGIN_REQUEST", {"user_id": user_id, "name": name})["type"],
+                             "LOGIN_RESPONSE")
 
     def test_id_is_free_again_after_logout(self):
         first = self.client("u1", "Alice")

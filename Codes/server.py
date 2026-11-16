@@ -28,7 +28,7 @@ ACCEPT_TIMEOUT = 1.0      # seconds; lets the accept loop notice shutdown
 MAX_CLIENTS = 100         # connections accepted at the same time
 MAX_PLAYERS = 10          # players in one room
 RESULT_PAUSE = 3.0        # seconds between a result and the next question
-ID_CHARACTERS = set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-")
+MAX_NAME_LENGTH = 64      # user ID and display name; the task sheet sets no format
 
 LOBBY = "LOBBY"
 QUESTION_OPEN = "QUESTION_OPEN"
@@ -42,6 +42,16 @@ LOG_LOCK = threading.Lock()
 def log(text):
     with LOG_LOCK:      # keeps lines of different threads from mixing
         print(time.strftime("[%H:%M:%S] ") + text, flush=True)
+
+
+def valid_text(value):
+    """A user ID or display name: 1-64 printable characters, not only spaces."""
+    return (
+        isinstance(value, str)
+        and 1 <= len(value) <= MAX_NAME_LENGTH
+        and value.isprintable()
+        and value.strip() != ""
+    )
 
 
 class RequestError(Exception):
@@ -388,10 +398,10 @@ class QuizServer:
             raise RequestError("ALREADY_LOGGED_IN", "This connection is already logged in.")
         user_id = payload.get("user_id")
         name = payload.get("name")
-        if not isinstance(user_id, str) or not 1 <= len(user_id) <= 32 or not set(user_id) <= ID_CHARACTERS:
-            raise RequestError("INVALID_MESSAGE", "user_id must be 1-32 letters, digits, '_' or '-'.")
-        if not isinstance(name, str) or not 1 <= len(name) <= 32 or name != name.strip() or not name.isprintable():
-            raise RequestError("INVALID_MESSAGE", "name must be 1-32 visible characters.")
+        if not valid_text(user_id):
+            raise RequestError("INVALID_MESSAGE", "user_id must be 1-64 visible characters.")
+        if not valid_text(name):
+            raise RequestError("INVALID_MESSAGE", "name must be 1-64 visible characters.")
         if user_id in self.users:
             raise RequestError("DUPLICATE_USER", "User ID '%s' already has an active session." % user_id)
         for other in self.users.values():

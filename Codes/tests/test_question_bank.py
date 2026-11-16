@@ -180,6 +180,16 @@ class FileTests(unittest.TestCase):
         with self.assertRaises(QuestionBankError):
             load_question_bank(self.write(b'{"schema_version": 1, "quizzes": ['))
 
+    def test_deeply_nested_json_is_rejected_not_a_crash(self):
+        with self.assertRaises(QuestionBankError):
+            load_question_bank(self.write(b"[" * 100000 + b"]" * 100000))
+        with self.assertRaises(QuestionBankError):
+            load_question_bank(self.write(b'{"a":' * 50000 + b"1" + b"}" * 50000))
+
+    def test_directory_instead_of_file(self):
+        with self.assertRaises(QuestionBankError):
+            load_question_bank(tempfile.gettempdir())
+
     def test_not_utf8(self):
         with self.assertRaises(QuestionBankError):
             load_question_bank(self.write(json.dumps(make_bank()).encode("utf-16")))

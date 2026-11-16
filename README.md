@@ -40,7 +40,7 @@
 | `protocol.py` | server 和 client 共用的应用层协议（怎么把一条消息装成字节、怎么拆出来） |
 | `question_bank.py` | 读取并校验题库，只有 server 用 |
 | `questions.json` | 我们自己的题库（2 个 quiz，每个 6 题） |
-| `tests/` | 54 个自动测试 |
+| `tests/` | 57 个自动测试 |
 
 ## 运行前的准备
 
@@ -127,7 +127,7 @@ client 登录后输入命令（输入 `/help` 可以随时看列表）：
     cd CSI201_CW1_Docker_Env
     docker compose run --rm -v ../Codes:/code python -m unittest discover -s tests -v
 
-大约需要 45 秒，最后一行是 `OK` 就是全部通过（应该是 54 个测试）。**改了代码之后一定要重新跑一遍。**
+大约需要 45 秒，最后一行是 `OK` 就是全部通过（应该是 57 个测试）。**改了代码之后一定要重新跑一遍。**
 
 ## 怎么读这个项目
 
