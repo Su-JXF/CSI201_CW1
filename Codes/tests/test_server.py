@@ -38,10 +38,12 @@ class ServerTestCase(unittest.TestCase):
 
 class IdentityTests(ServerTestCase):
     def test_login_and_duplicates(self):
-        self.client("u1", "Alice")
+        first = self.client("u1", "Alice")
         second = self.client()
         self.assertEqual(second.code("LOGIN_REQUEST", {"user_id": "u1", "name": "Bob"}), "DUPLICATE_USER")
         self.assertEqual(second.code("LOGIN_REQUEST", {"user_id": "u2", "name": "Alice"}), "DUPLICATE_NAME")
+        # The rejected logins must not disturb the user who is already online.
+        self.assertEqual(first.request("LIST_QUIZZES_REQUEST")["type"], "LIST_QUIZZES_RESPONSE")
         self.assertEqual(second.request("LOGIN_REQUEST", {"user_id": "u2", "name": "Bob"})["type"], "LOGIN_RESPONSE")
         self.assertEqual(second.code("LOGIN_REQUEST", {"user_id": "u3", "name": "Carl"}), "ALREADY_LOGGED_IN")
 
