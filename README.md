@@ -33,8 +33,10 @@ Source files in `Codes/`:
 ## Running the system
 
 All execution uses the examiner-provided Docker image. Docker Desktop must be running. The commands
-below are issued from `CSI201_CW1_Docker_Env/`, which sits beside `Codes/`; the bind mount
-`-v ../Codes:/code` makes the source available at the image's working directory.
+below are issued from `CSI201_CW1_Docker_Env/`, which sits beside `Codes/`. The compose file mounts its
+own project directory at `/code`; `--project-directory ../Codes` makes that directory the submission
+directory, so no machine-specific path is needed. The same prefix must be used for the server and every
+client, because it determines the Compose network on which clients find the server.
 
 Build the image once:
 
@@ -42,12 +44,15 @@ Build the image once:
 
 Start the server (terminal 1) and wait for `SERVER_READY`:
 
-    docker compose run --rm --name csi201-server -v ../Codes:/code --entrypoint python3 python server.py --host 0.0.0.0 --port 5000 --questions questions.json
+    docker compose -f compose.yaml --project-directory ../Codes run --rm --name csi201-server python server.py --host 0.0.0.0 --port 5000 --questions questions.json
 
 Start one client per player (terminals 2 and 3), each with a unique ID and display name:
 
-    docker compose run --rm -v ../Codes:/code --entrypoint python3 python client.py --server csi201-server --port 5000 --id 1001 --name Alice
-    docker compose run --rm -v ../Codes:/code --entrypoint python3 python client.py --server csi201-server --port 5000 --id 1002 --name Bob
+    docker compose -f compose.yaml --project-directory ../Codes run --rm python client.py --server csi201-server --port 5000 --id 1001 --name Alice
+    docker compose -f compose.yaml --project-directory ../Codes run --rm python client.py --server csi201-server --port 5000 --id 1002 --name Bob
+
+Alternatively, copy the contents of `Codes/` next to `compose.yaml` and omit
+`-f compose.yaml --project-directory ../Codes` from the commands above.
 
 A client leaves with `/quit`; the server stops on Ctrl+C, notifies connected clients and exits with
 status 0. If the question bank is invalid, the server prints `ERROR: invalid question bank: <location>:
@@ -58,7 +63,7 @@ The client commands, game rules, assumptions and known limitations are listed in
 
 ## Testing
 
-    docker compose run --rm -v ../Codes:/code --entrypoint python3 python -m unittest discover -s tests -v
+    docker compose -f compose.yaml --project-directory ../Codes run --rm python -m unittest discover -s tests -v
 
 The suite contains 57 tests at three levels:
 
