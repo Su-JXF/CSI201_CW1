@@ -7,8 +7,9 @@ the test bank is the minimum 5 s, so the timing tests take several seconds.
 import socket
 import time
 import unittest
+from unittest import mock
 
-from helpers import ANSWERS, TestClient, protocol, start_server
+from helpers import ANSWERS, TestClient, make_quizzes, protocol, server_module, start_server
 
 
 class ServerTestCase(unittest.TestCase):
@@ -215,6 +216,45 @@ class QuizTests(ServerTestCase):
         guest.request("ANSWER_REQUEST", {"question_id": qid, "answer": ANSWERS[0]})
         board = host.wait_event("QUESTION_RESULT_EVENT")["payload"]["leaderboard"]
         self.assertEqual([(e["rank"], e["score"]) for e in board], [(1, 100), (1, 100)])
+
+
+class AnswerDeadlineTests(unittest.TestCase):
+    def test_answer_cutoff_uses_server_clock(self):
+        # Drive the question synchronously so the timer cannot close it
+        # before the server handles an answer at the exact boundary.
+        cases = (
+            (104.999, "ANSWER_RESPONSE", 100),
+            (105.000, "ERROR_RESPONSE", 0),
+            (105.001, "ERROR_RESPONSE", 0),
+        )
+        for received_at, response_type, points in cases:
+            with self.subTest(received_at=received_at):
+                server = server_module.QuizServer("127.0.0.1", 0, make_quizzes())
+                session = server_module.Session(None, None)
+                with server.lock:
+                    server.handle_login(session, {"user_id": "u1", "name": "Alice"})
+                    server.handle_create_room(session, {"quiz_id": "quiz-a"})
+                room = session.room
+
+                with mock.patch.object(server_module, "time") as clock, mock.patch.object(session, "send") as send:
+                    clock.monotonic.return_value = 100.0
+                    self.assertTrue(server.open_question(room, 0))
+                    self.assertEqual(room.deadline, 105.0)
+
+                    clock.monotonic.return_value = received_at
+                    payload = {"question_id": "QA1", "answer": ANSWERS[0]}
+                    server.dispatch(session, protocol.make_request("ANSWER_REQUEST", "req-1", payload))
+                    response = send.call_args.args[0]
+                    self.assertEqual(response["type"], response_type)
+                    if response_type == "ERROR_RESPONSE":
+                        self.assertEqual(response["payload"]["code"], "QUESTION_CLOSED")
+
+                    clock.monotonic.return_value = max(received_at, room.deadline)
+                    server.wait_until_closed(room)
+                    result = send.call_args.args[0]
+                    self.assertEqual(result["type"], "QUESTION_RESULT_EVENT")
+                    self.assertEqual(result["payload"]["points_awarded"], points)
+                    self.assertEqual(result["payload"]["leaderboard"][0]["score"], points)
 
 
 class ConcurrencyTests(ServerTestCase):
