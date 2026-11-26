@@ -51,9 +51,6 @@ Start one client per player (terminals 2 and 3), each with a unique ID and displ
     docker compose -f compose.yaml --project-directory ../Codes run --rm python client.py --server csi201-server --port 5000 --id 1001 --name Alice
     docker compose -f compose.yaml --project-directory ../Codes run --rm python client.py --server csi201-server --port 5000 --id 1002 --name Bob
 
-Alternatively, copy the contents of `Codes/` next to `compose.yaml` and omit
-`-f compose.yaml --project-directory ../Codes` from the commands above.
-
 A client leaves with `/quit`; the server stops on Ctrl+C, notifies connected clients and exits with
 status 0. If the question bank is invalid, the server prints `ERROR: invalid question bank: <location>:
 <reason>` to standard error, exits with status 1 and does not open a listening socket.

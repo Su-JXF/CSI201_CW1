@@ -30,8 +30,6 @@ server and every client. One terminal per program:
     docker compose -f compose.yaml --project-directory ../Codes run --rm python client.py --server csi201-server --port 5000 --id 1001 --name Alice
     docker compose -f compose.yaml --project-directory ../Codes run --rm python client.py --server csi201-server --port 5000 --id 1002 --name Bob
 
-If the files of this directory are copied next to `compose.yaml`, omit `-f compose.yaml --project-directory ../Codes`.
-
 The server prints `SERVER_READY` after the question bank has been validated and the listening
 socket is open. If the question bank is invalid, the server prints `ERROR: invalid question bank: ...`
 to standard error, exits with status 1 and does not listen. Stop the server with Ctrl+C.
