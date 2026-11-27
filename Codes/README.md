@@ -20,13 +20,15 @@ Inside the examiner-provided Docker image, in the directory that contains these 
     python3 server.py --host <server_IP> --port <port> --questions <json_path>
     python3 client.py --server <server_IP> --port <port> --id <user_id> --name <display_name>
 
-In the examiner Docker environment, run the following commands from `CSI201_CW1_Docker_Env/`, which sits
-beside this directory (`Codes/`). Use one terminal per program:
+In the examiner Docker environment, run the commands from `CSI201_CW1_Docker_Env/`, which sits beside
+this directory (`Codes/`). The compose file mounts its project directory at `/code`; the option
+`--project-directory ../Codes` makes this directory the project directory. Use the same prefix for the
+server and every client. One terminal per program:
 
     docker compose build
-    docker compose run --rm --name csi201-server -v ../Codes:/code --entrypoint python3 python server.py --host 0.0.0.0 --port 5000 --questions questions.json
-    docker compose run --rm -v ../Codes:/code --entrypoint python3 python client.py --server csi201-server --port 5000 --id 1001 --name Alice
-    docker compose run --rm -v ../Codes:/code --entrypoint python3 python client.py --server csi201-server --port 5000 --id 1002 --name Bob
+    docker compose -f compose.yaml --project-directory ../Codes run --rm --name csi201-server python server.py --host 0.0.0.0 --port 5000 --questions questions.json
+    docker compose -f compose.yaml --project-directory ../Codes run --rm python client.py --server csi201-server --port 5000 --id 1001 --name Alice
+    docker compose -f compose.yaml --project-directory ../Codes run --rm python client.py --server csi201-server --port 5000 --id 1002 --name Bob
 
 The server prints `SERVER_READY` after the question bank has been validated and the listening
 socket is open. If the question bank is invalid, the server prints `ERROR: invalid question bank: ...`
@@ -34,7 +36,7 @@ to standard error, exits with status 1 and does not listen. Stop the server with
 
 Run the tests:
 
-    docker compose run --rm -v ../Codes:/code --entrypoint python3 python -m unittest discover -s tests -v
+    docker compose -f compose.yaml --project-directory ../Codes run --rm python -m unittest discover -s tests -v
 
 ## Client commands
 

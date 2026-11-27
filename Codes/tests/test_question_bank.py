@@ -65,6 +65,7 @@ class ValidBankTests(unittest.TestCase):
         quiz["questions"][0].update(text="x" * 500, time_limit=60, points=1000)
         quiz["questions"][1].update(time_limit=5, points=1)
         quiz["questions"][0]["options"]["A"] = "o" * 200
+        quiz["questions"][1]["options"]["B"] = " "     # options are checked for length only
         validate_question_bank(bank)
 
 
@@ -131,7 +132,7 @@ class InvalidBankTests(unittest.TestCase):
         for field in ("question_id", "text", "options", "answer", "time_limit", "points"):
             self.assert_invalid(lambda b, f=field: question(b).pop(f))
         self.assert_invalid(lambda b: question(b).update(question_id="bad id"))
-        for value in ("", "x" * 501, 7):
+        for value in ("", "   ", "x" * 501, 7):
             self.assert_invalid(lambda b, v=value: question(b).update(text=v))
         for value in ("E", "a", "", "AB", 1, None, ["A"]):
             self.assert_invalid(lambda b, v=value: question(b).update(answer=v))

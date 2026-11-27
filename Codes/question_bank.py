@@ -22,13 +22,13 @@ def _fail(where, reason):
     raise QuestionBankError("%s: %s" % (where, reason))
 
 
-def _check_text(value, where, minimum, maximum):
-    """A string whose length is in range; if required, it must not be blank."""
+def _check_text(value, where, minimum, maximum, visible=True):
+    """A string whose length is in range; if `visible`, it must not be blank."""
     if not isinstance(value, str):
         _fail(where, "must be a string")
     if not minimum <= len(value) <= maximum:
         _fail(where, "must have %d to %d characters" % (minimum, maximum))
-    if minimum > 0 and value.strip() == "":
+    if visible and minimum > 0 and value.strip() == "":
         _fail(where, "must contain at least one visible character")
 
 
@@ -64,7 +64,7 @@ def _check_question(question, where, question_ids):
     if sorted(options.keys()) != list(OPTION_KEYS):
         _fail(where + ".options", "must contain exactly the keys A, B, C and D")
     for key in OPTION_KEYS:
-        _check_text(options[key], where + ".options." + key, 1, 200)
+        _check_text(options[key], where + ".options." + key, 1, 200, visible=False)
     if question["answer"] not in OPTION_KEYS:
         _fail(where + ".answer", "must be exactly A, B, C or D")
     _check_int(question["time_limit"], where + ".time_limit", 5, 60)

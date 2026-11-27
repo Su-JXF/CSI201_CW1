@@ -6,6 +6,7 @@ start them, and are checked through standard input/output and exit status.
 
 import json
 import os
+import select
 import signal
 import socket
 import subprocess
@@ -34,7 +35,8 @@ def start_server(port, questions=QUESTIONS):
 
 def start_client(port, user_id, name):
     return subprocess.Popen(
-        [sys.executable, "client.py", "--server", "127.0.0.1", "--port", str(port), "--id", user_id, "--name", name],
+        [sys.executable, "-u", "client.py", "--server", "127.0.0.1", "--port", str(port),
+         "--id", user_id, "--name", name],
         cwd=CODES, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
 
 
@@ -99,15 +101,26 @@ class PairedWorkflowTests(unittest.TestCase):
     def setUp(self):
         self.port = free_port()
         self.server = start_server(self.port)
-        self.assertEqual(self.server.stdout.readline().strip(), "SERVER_READY")
         self.addCleanup(self.stop_server)
+        self.assertEqual(self.read_startup_line(self.server), "SERVER_READY")
 
     def stop_server(self):
-        self.server.send_signal(signal.SIGINT)
+        if self.server.poll() is None:
+            self.server.send_signal(signal.SIGINT)
         try:
             self.server.communicate(timeout=10)
         finally:
-            self.server.kill()
+            if self.server.poll() is None:
+                self.kill_and_collect(self.server)
+
+    def read_startup_line(self, process):
+        readable, _, _ = select.select([process.stdout], [], [], 10)
+        self.assertTrue(readable, "Timed out waiting for the first line of process output")
+        return process.stdout.readline().strip()
+
+    def kill_and_collect(self, process):
+        process.kill()
+        process.communicate(timeout=10)
 
     def test_duplicate_user_id_is_rejected(self):
         first = start_client(self.port, "1001", "Alice")
@@ -119,6 +132,26 @@ class PairedWorkflowTests(unittest.TestCase):
         self.assertIn("DUPLICATE_USER", err)
         first.communicate("/quit\n", timeout=10)
         self.assertEqual(first.returncode, 0)
+
+    def test_server_shutdown_notifies_a_logged_in_cli_client(self):
+        client = start_client(self.port, "1001", "Alice")
+        self.addCleanup(self.kill_and_collect, client)
+        self.assertIn("Logged in as Alice", self.read_startup_line(client))
+
+        self.server.send_signal(signal.SIGINT)
+        server_out, server_err = self.server.communicate(timeout=10)
+        self.assertEqual(self.server.returncode, 0, server_err)
+        self.assertIn("server stopped", server_out)
+
+        # Leave stdin open until the client exits in response to the server.
+        client.wait(timeout=10)
+        client_out, client_err = client.communicate(timeout=10)
+        self.assertEqual(client.returncode, 0, client_err)
+        self.assertIn("The server is shutting down.", client_out)
+
+        restarted = start_server(self.port)
+        self.addCleanup(self.kill_and_collect, restarted)
+        self.assertEqual(self.read_startup_line(restarted), "SERVER_READY")
 
     def test_two_players_complete_a_quiz(self):
         alice = start_client(self.port, "1001", "Alice")
