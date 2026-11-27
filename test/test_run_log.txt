@@ -1,58 +1,19 @@
-CSI201 CW1 test run log
-Date: 2026-11-11 12:51:47
-Docker: Docker version 29.7.2, build a7dcaa6
-Python (container): Python 3.12.16
-Working dir: CSI201_CW1_Docker_Env (mount: -v ../Codes:/code)
-
-=== Step 1: docker compose build ===
-$ docker compose build
- Image csi201-cw1:latest Building 
-#1 [internal] load local bake definitions
-#1 reading from stdin 580B 0.0s done
-#1 DONE 0.0s
-
-#2 [internal] load build definition from Dockerfile
-#2 transferring dockerfile: 203B done
-#2 DONE 0.0s
-
-#3 [internal] load metadata for docker.m.daocloud.io/library/python:3.12-slim
-#3 DONE 0.6s
-
-#4 [internal] load .dockerignore
-#4 transferring context: 2B done
-#4 DONE 0.0s
-
-#5 [1/2] FROM docker.m.daocloud.io/library/python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b
-#5 resolve docker.m.daocloud.io/library/python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b 0.1s done
-#5 DONE 0.1s
-
-#6 [2/2] WORKDIR /code
-#6 CACHED
-
-#7 exporting to image
-#7 exporting layers done
-#7 exporting manifest sha256:9c0063fc086d6dca476f4bdc0e2baf50a189b178b98c3de92da4f7e072c07ce4 done
-#7 exporting config sha256:f0dc4cf604992d18805b561653d67c94ce3af9d406db13ddb333545749b65971 done
-#7 exporting attestation manifest sha256:c5391ff7a1dc3732021f36e0946a7f137f2b58fecafecc04680d4dc5498d68b1 0.0s done
-#7 exporting manifest list sha256:f87c6f8c0535591e98057f0afd375b82210ea2fb9ced81d1ccd31be803749135
-#7 exporting manifest list sha256:f87c6f8c0535591e98057f0afd375b82210ea2fb9ced81d1ccd31be803749135 0.0s done
-#7 naming to docker.io/library/csi201-cw1:latest done
-#7 unpacking to docker.io/library/csi201-cw1:latest 0.0s done
-#7 DONE 0.2s
-
-#8 resolving provenance for metadata file
-#8 DONE 0.0s
- Image csi201-cw1:latest Built 
-[exit code: 0]
-
-=== Step 2: Python version ===
-$ docker compose run --rm -T -v ../Codes:/code python --version
+CSI201 CW1 Docker retest on main
+Test started: 2026-11-27 11:44:09 UTC+0800
+3e6b675a31d22004a4c7b5a69756941d210e27b8
+Docker version 29.9.3, build 5457199
+Docker Compose version v5.7.0
+sha256:5bfbb9607cb42b0629339d2c0d2b523511b2c5dd3ce1b388912fac626dd33366 linux/arm64
 Python 3.12.16
-[exit code: 0]
+Host: Apple Silicon macOS
+Working directory: CSI201_CW1_Docker_Env
+Run automation: OpenAI Codex
 
-=== Step 3: unit tests ===
-$ docker compose run --rm -T -v ../Codes:/code python -m unittest discover -s tests -v
+$ docker compose -f compose.yaml --project-directory ../Codes run --rm python -m unittest discover -s tests -v
+ Container csi201pr6latest-python-run-cef0c90a3edf Creating
+ Container csi201pr6latest-python-run-cef0c90a3edf Created
 test_duplicate_user_id_is_rejected (test_cli.PairedWorkflowTests.test_duplicate_user_id_is_rejected) ... ok
+test_server_shutdown_notifies_a_logged_in_cli_client (test_cli.PairedWorkflowTests.test_server_shutdown_notifies_a_logged_in_cli_client) ... ok
 test_two_players_complete_a_quiz (test_cli.PairedWorkflowTests.test_two_players_complete_a_quiz) ... ok
 test_invalid_question_banks_are_rejected (test_cli.ServerStartupTests.test_invalid_question_banks_are_rejected) ... ok
 test_missing_arguments_are_rejected (test_cli.ServerStartupTests.test_missing_arguments_are_rejected) ... ok
@@ -69,6 +30,8 @@ test_length_counts_bytes_not_characters (test_protocol.FramingTests.test_length_
 test_oversized_length_is_fatal_before_payload_arrives (test_protocol.FramingTests.test_oversized_length_is_fatal_before_payload_arrives) ... ok
 test_round_trip (test_protocol.FramingTests.test_round_trip) ... ok
 test_zero_length_is_fatal (test_protocol.FramingTests.test_zero_length_is_fatal) ... ok
+test_deeply_nested_json_is_rejected_not_a_crash (test_question_bank.FileTests.test_deeply_nested_json_is_rejected_not_a_crash) ... ok
+test_directory_instead_of_file (test_question_bank.FileTests.test_directory_instead_of_file) ... ok
 test_empty_file (test_question_bank.FileTests.test_empty_file) ... ok
 test_file_larger_than_1_mb (test_question_bank.FileTests.test_file_larger_than_1_mb) ... ok
 test_malformed_json (test_question_bank.FileTests.test_malformed_json) ... ok
@@ -85,6 +48,7 @@ test_additional_members_are_permitted (test_question_bank.ValidBankTests.test_ad
 test_boundary_values (test_question_bank.ValidBankTests.test_boundary_values) ... ok
 test_minimal_bank_is_valid (test_question_bank.ValidBankTests.test_minimal_bank_is_valid) ... ok
 test_submitted_questions_json_is_valid (test_question_bank.ValidBankTests.test_submitted_questions_json_is_valid) ... ok
+test_answer_cutoff_uses_server_clock (test_server.AnswerDeadlineTests.test_answer_cutoff_uses_server_clock) ... ok
 test_answer_for_other_rooms_question_is_rejected (test_server.ConcurrencyTests.test_answer_for_other_rooms_question_is_rejected) ... ok
 test_ten_clients_in_two_independent_rooms (test_server.ConcurrencyTests.test_ten_clients_in_two_independent_rooms) ... ok
 test_disconnect_during_quiz_does_not_block_the_room (test_server.FailureTests.test_disconnect_during_quiz_does_not_block_the_room) ... ok
@@ -93,6 +57,7 @@ test_fragmented_and_coalesced_requests (test_server.FailureTests.test_fragmented
 test_invalid_length_closes_only_that_connection (test_server.FailureTests.test_invalid_length_closes_only_that_connection) ... ok
 test_malformed_messages_keep_the_connection (test_server.FailureTests.test_malformed_messages_keep_the_connection) ... ok
 test_unrelated_room_survives_failures (test_server.FailureTests.test_unrelated_room_survives_failures) ... ok
+test_any_printable_id_and_name_are_accepted (test_server.IdentityTests.test_any_printable_id_and_name_are_accepted) ... ok
 test_id_is_free_again_after_logout (test_server.IdentityTests.test_id_is_free_again_after_logout) ... ok
 test_invalid_identity_fields (test_server.IdentityTests.test_invalid_identity_fields) ... ok
 test_login_and_duplicates (test_server.IdentityTests.test_login_and_duplicates) ... ok
@@ -108,48 +73,8 @@ test_start_rules (test_server.RoomTests.test_start_rules) ... ok
 test_shutdown_notifies_clients_and_releases_the_port (test_server.ShutdownTests.test_shutdown_notifies_clients_and_releases_the_port) ... ok
 
 ----------------------------------------------------------------------
-Ran 54 tests in 44.844s
+Ran 59 tests in 44.213s
 
 OK
-[exit code: 0]
 
-=== Step 4: smoke test ===
-$ docker compose run -d -v ../Codes:/code --name csi201-server python server.py --host 0.0.0.0 --port 5000 --questions questions.json
-e48316ddab378120e535686608cd97d02b72f6e29224bbb81f15d61a21754d37
-[exit code: 0]
-
-$ (/quizzes, /create transport-layer, /ready, /players, /rooms, /quit; 0.5 s apart, piped from PowerShell) | docker compose run --rm -T -v ../Codes:/code python client.py --server csi201-server --port 5000 --id 1001 --name Alice
-Logged in as Alice (1001). Type /help for commands.
-Quizzes:
-  application-layer    Application Layer (6 questions) - Six questions on processes, sockets, HTTP, DNS and email.
-  transport-layer      Transport Layer (6 questions) - Six questions on UDP, TCP, ports and reliable data transfer.
-Room 1001 created. You are the host.
-You are ready.
-  Alice            1001         ready  (host)
-Joinable rooms:
-  1001  Transport Layer  host=Alice  players=1/10
-Logged out.
-[client exit code: 0]
-
-$ docker kill -s INT csi201-server ; (wait 3 s) ; docker logs csi201-server
-SERVER_READY
-[04:50:53] loaded 2 quiz(zes); listening on 0.0.0.0:5000
-[04:51:00] connection from 172.22.0.3:58660
-[04:51:00] login: 1001 (Alice)
-[04:51:00] room 1001 created by 1001 for quiz transport-layer
-[04:51:00] connection closed: 1001
-[04:51:01] Ctrl+C received
-[04:51:01] server stopped
-$ docker inspect -f "{{.State.ExitCode}}" csi201-server
-[server container exit code: 0]
-$ docker rm csi201-server
-csi201-server
-
-=== Step 5: invalid question bank ===
-$ docker compose run --rm -T -v ../Codes:/code python server.py --host 0.0.0.0 --port 5000 --questions nope.json
---- stdout ---
-(empty)
---- stderr ---
-ERROR: invalid question bank: nope.json: cannot read file (No such file or directory)
-
-[exit code: 1]
+Exit status: 0
