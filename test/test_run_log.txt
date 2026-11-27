@@ -1,18 +1,19 @@
-CSI201 CW1 test run log
-Date (UTC+08:00): 2026-11-26 19:59:39
-Revision: 6a1e4a9f8b25acbd38348ea6605324d452d4c37b (main)
-Host: macOS on Apple Silicon (arm64)
-Docker: Docker version 29.9.3, build 5457199
-Compose: Docker Compose version v5.7.0
-Container Python: Python 3.12.16
-Examiner image: csi201-cw1:latest (sha256:3c6f00e1cbad26407d830622027c2d733fef6f9fc51a99e4cc526d12968c6b90 linux/arm64), freshly built with docker compose build
+CSI201 CW1 Docker retest on main
+Test started: 2026-11-27 11:44:09 UTC+0800
+3e6b675a31d22004a4c7b5a69756941d210e27b8
+Docker version 29.9.3, build 5457199
+Docker Compose version v5.7.0
+sha256:5bfbb9607cb42b0629339d2c0d2b523511b2c5dd3ce1b388912fac626dd33366 linux/arm64
+Python 3.12.16
+Host: Apple Silicon macOS
 Working directory: CSI201_CW1_Docker_Env
 Run automation: OpenAI Codex
 
-$ docker compose run --rm -v ../Codes:/code --entrypoint python3 python -m unittest discover -s tests -v
- Container csi201evidence-main-python-run-e2f6e5a433ca Creating
- Container csi201evidence-main-python-run-e2f6e5a433ca Created
+$ docker compose -f compose.yaml --project-directory ../Codes run --rm python -m unittest discover -s tests -v
+ Container csi201pr6latest-python-run-cef0c90a3edf Creating
+ Container csi201pr6latest-python-run-cef0c90a3edf Created
 test_duplicate_user_id_is_rejected (test_cli.PairedWorkflowTests.test_duplicate_user_id_is_rejected) ... ok
+test_server_shutdown_notifies_a_logged_in_cli_client (test_cli.PairedWorkflowTests.test_server_shutdown_notifies_a_logged_in_cli_client) ... ok
 test_two_players_complete_a_quiz (test_cli.PairedWorkflowTests.test_two_players_complete_a_quiz) ... ok
 test_invalid_question_banks_are_rejected (test_cli.ServerStartupTests.test_invalid_question_banks_are_rejected) ... ok
 test_missing_arguments_are_rejected (test_cli.ServerStartupTests.test_missing_arguments_are_rejected) ... ok
@@ -47,6 +48,7 @@ test_additional_members_are_permitted (test_question_bank.ValidBankTests.test_ad
 test_boundary_values (test_question_bank.ValidBankTests.test_boundary_values) ... ok
 test_minimal_bank_is_valid (test_question_bank.ValidBankTests.test_minimal_bank_is_valid) ... ok
 test_submitted_questions_json_is_valid (test_question_bank.ValidBankTests.test_submitted_questions_json_is_valid) ... ok
+test_answer_cutoff_uses_server_clock (test_server.AnswerDeadlineTests.test_answer_cutoff_uses_server_clock) ... ok
 test_answer_for_other_rooms_question_is_rejected (test_server.ConcurrencyTests.test_answer_for_other_rooms_question_is_rejected) ... ok
 test_ten_clients_in_two_independent_rooms (test_server.ConcurrencyTests.test_ten_clients_in_two_independent_rooms) ... ok
 test_disconnect_during_quiz_does_not_block_the_room (test_server.FailureTests.test_disconnect_during_quiz_does_not_block_the_room) ... ok
@@ -71,7 +73,7 @@ test_start_rules (test_server.RoomTests.test_start_rules) ... ok
 test_shutdown_notifies_clients_and_releases_the_port (test_server.ShutdownTests.test_shutdown_notifies_clients_and_releases_the_port) ... ok
 
 ----------------------------------------------------------------------
-Ran 57 tests in 44.063s
+Ran 59 tests in 44.213s
 
 OK
 
