@@ -70,7 +70,7 @@ class Session:
         self.sock = sock
         self.address = address
         self.buffer = protocol.FrameBuffer()
-        self.send_lock = threading.Lock()   # one complete frame at a time
+        self.send_lock = threading.Lock()   # prevents concurrent sends from interleaving frame bytes
         self.user_id = None                 # None until LOGIN succeeds
         self.name = None
         self.room = None                    # Room the user is in, or None
@@ -173,7 +173,7 @@ class QuizServer:
         self.port = port
         self.quizzes = quizzes
         self.result_pause = RESULT_PAUSE
-        self.lock = threading.Lock()        # protects everything below
+        self.lock = threading.Lock()        # protects shared session, room and player state
         self.sessions = set()               # all connected clients
         self.users = {}                     # user_id -> Session (logged in)
         self.rooms = {}                     # room_code -> Room
@@ -317,7 +317,8 @@ class QuizServer:
         except RequestError as error:
             session.send(protocol.make_error(request_id, error.code, error.text))
             return
-        # The lock is released here: the response first, then the events.
+        # Send this response and outbox after releasing the state lock.
+        # Events from other threads may arrive before the response.
         session.send(protocol.make_response(protocol.response_type(message_type), request_id, payload))
         self.send_all(outbox)
         if message_type == "LOGOUT_REQUEST":
@@ -385,7 +386,7 @@ class QuizServer:
             return self.status_events(room)
         # During the quiz the score stays on the leaderboard, marked inactive.
         player.active = False
-        room.wake.set()        # maybe everybody left has answered, or nobody is left
+        room.wake.set()        # recheck closure: all remaining players may have answered
         return self.status_events(room)
 
     # ------------------------------------------------------------------
@@ -521,7 +522,7 @@ class QuizServer:
         known_ids = [question["question_id"] for question in room.quiz["questions"]]
         if question_id not in known_ids:
             raise RequestError("INVALID_ANSWER", "Unknown question_id.")
-        # The monotonic clock of the server decides whether an answer is late.
+        # Check server time when handling the answer; at the deadline is too late.
         if (
             room.state != QUESTION_OPEN
             or question_id != room.current_question()["question_id"]
