@@ -18,6 +18,7 @@ room membership, question deadlines and scoring.
 | `CSI201_CW1_Docker_Env/` | Examiner-provided Docker environment (`Dockerfile`, `compose.yaml`, sample bank) | No |
 | `Tasksheet/` | Coursework specification and protocol reference appendix | No |
 | `test/test_run_log.txt` | Record of a complete test run in the examiner Docker image | No |
+| `video-support/` | Helper for recording the Task 5 demonstration | No |
 
 Source files in `Codes/`:
 
@@ -62,17 +63,18 @@ The client commands, game rules, assumptions and known limitations are listed in
 
     docker compose -f compose.yaml --project-directory ../Codes run --rm python -m unittest discover -s tests -v
 
-The suite contains 57 tests at three levels:
+The suite contains 59 tests at three levels.
 
 | Level | File | Tests | Scope |
 |---|---|---|---|
 | Unit | `test_protocol.py` | 11 | Framing, fragmentation and coalescing, length limits, envelope validation |
 | Unit | `test_question_bank.py` | 18 | Schema rules, boundary values and file-level failures |
-| Integration | `test_server.py` | 22 | A real server and real TCP connections: identity, rooms, timing, scoring, ten clients in two rooms, malformed input, disconnects and shutdown |
-| Paired | `test_cli.py` | 6 | `server.py` and `client.py` started as separate processes with the compulsory commands |
+| Integration | `test_server.py` | 23 | A real server and real TCP connections: identity, rooms, timing, scoring, ten clients in two rooms, malformed input, disconnects and shutdown |
+| Paired | `test_cli.py` | 7 | `server.py` and `client.py` started as separate processes with the compulsory commands |
 
 A complete run takes about 45 seconds. The tests must be started with `discover` from `Codes/`, because
-the test modules import the shared helper module `tests/helpers.py`.
+the test modules import the shared helper module `tests/helpers.py`. The recorded Docker run is in
+[`test/test_run_log.txt`](test/test_run_log.txt).
 
 ## Design summary
 
@@ -91,6 +93,33 @@ the test modules import the shared helper module `tests/helpers.py`.
 
 The development documentation gives the full requirements, architecture, protocol specification, test
 catalogue and traceability matrix.
+
+## Prepare the submission ZIP
+
+Stage the files in a clean directory with the following layout. Use the archive name confirmed on
+Learning Mall.
+
+```text
+Codes/
+  server.py
+  client.py
+  protocol.py
+  question_bank.py
+  questions.json
+  README.md
+  tests/
+Documentation/
+  Development_Documentation.pdf
+```
+
+- Copy the final development PDF to `Documentation/Development_Documentation.pdf`.
+- Create the ZIP with `Codes/` and `Documentation/` at its top level. Leave out the Docker
+  environment, `video-support/`, repository test logs, and local files such as `__pycache__/`,
+  virtual environments and IDE folders.
+- Extract the finished ZIP to a new directory and check that the PDF opens. Place a separate
+  copy of the examiner Docker environment beside the extracted `Codes/` directory, then
+  follow the startup commands in the [submission README](Codes/README.md) and check for
+  `SERVER_READY`.
 
 ## Development process
 
