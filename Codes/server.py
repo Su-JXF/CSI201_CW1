@@ -565,6 +565,7 @@ class QuizServer:
                 },
             )
             outbox = [(player.session, event) for player in room.active_players()]
+        # We send QUIZ_STARTED_EVENT before opening the first question.
         self.send_all(outbox)
         for index in range(len(questions)):
             if not self.open_question(room, index):
@@ -572,7 +573,7 @@ class QuizServer:
             self.wait_until_closed(room)
             if self.stop_event.is_set():
                 return
-            # Pause so that players can read the result; ends early on shutdown.
+            # Give players time to read the result. Shutdown can end the pause early.
             if index < len(questions) - 1 and self.stop_event.wait(self.result_pause):
                 return
         self.finish_quiz(room)
@@ -589,7 +590,7 @@ class QuizServer:
             room.question_index = index
             room.state = QUESTION_OPEN
             room.deadline = time.monotonic() + question["time_limit"]
-            # The correct answer is NOT part of this event.
+            # The correct answer is sent in QUESTION_RESULT_EVENT after the question closes.
             event = self.new_event(
                 "QUESTION_EVENT",
                 {
@@ -681,20 +682,19 @@ def main():
     if not 1 <= args.port <= 65535:
         print("ERROR: --port must be from 1 to 65535", file=sys.stderr)
         return 1
-    # 1. Validate the complete question bank BEFORE opening any socket.
+    # A rejected question bank must exit before the server opens its listening socket.
     try:
         quizzes = load_question_bank(args.questions)
     except QuestionBankError as error:
         print("ERROR: invalid question bank: %s" % error, file=sys.stderr)
         return 1
-    # 2. Listen.
     server = QuizServer(args.host, args.port, quizzes)
     try:
         server.start()
     except OSError as error:
         print("ERROR: cannot listen on %s:%d (%s)" % (args.host, args.port, error), file=sys.stderr)
         return 1
-    # 3. Only now announce readiness.
+    # SERVER_READY means validation passed and the socket is listening.
     print("SERVER_READY", flush=True)
     log("loaded %d quiz(zes); listening on %s:%d" % (len(quizzes), args.host, server.port))
     try:
