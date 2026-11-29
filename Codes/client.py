@@ -50,9 +50,9 @@ class QuizClient:
     def __init__(self, sock):
         self.sock = sock
         self.buffer = protocol.FrameBuffer()
-        self.lock = threading.Lock()        # protects the fields below
+        self.lock = threading.Lock()        # shared by the input and receive threads
         self.next_request_number = 1
-        self.pending = {}                   # request_id -> command typed by the user
+        self.pending = {}                   # maps a reply's request ID back to the typed command
         self.question_id = None             # question currently open, or None
 
     # ------------------------------------------------------------------
@@ -70,12 +70,12 @@ class QuizClient:
     def input_loop(self):
         try:
             for line in sys.stdin:
-                # Windows PowerShell puts a byte order mark before piped input.
+                # Strip the BOM if Windows PowerShell adds one to piped input.
                 self.handle_command(line.strip().lstrip("\ufeff"))
-            # End of input (for example Ctrl+D): log out cleanly.
+            # Treat end of input as /quit.
             self.send_request("LOGOUT_REQUEST", {}, "/quit")
         except (OSError, ValueError):
-            pass                            # the connection is already closed
+            pass                            # the main thread owns socket cleanup
 
     def handle_command(self, line):
         if not line:
@@ -140,7 +140,7 @@ class QuizClient:
             with self.lock:
                 command = self.pending.pop(message["request_id"], None)
             if message_type == protocol.ERROR_RESPONSE:
-                # An error is a response: request_id says which command failed.
+                # Show the original command when the server includes a matching request ID.
                 print("[error] %s: %s (%s)" % (command or "server", payload.get("message"), payload.get("code")))
             elif message["event_id"] is not None:
                 self.show_event(message_type, payload)
@@ -254,7 +254,7 @@ def main():
     client = QuizClient(sock)
     status = 1
     try:
-        # Log in first; commands are accepted only after the login succeeded.
+        # We start reading commands only after the server accepts the login.
         client.send_request("LOGIN_REQUEST", {"user_id": args.id, "name": args.name}, "login")
         reply = client.receive_message()
         if reply is None:
