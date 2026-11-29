@@ -21,8 +21,8 @@ PROTOCOL_VERSION = 1
 LENGTH = struct.Struct("!I")      # ! = network byte order, I = unsigned 32-bit
 MAX_PAYLOAD = 65536               # largest JSON payload accepted, in bytes
 
-# Requests (client -> server). The direct response has the same name with
-# _REQUEST replaced by _RESPONSE, or it is an ERROR_RESPONSE.
+# A successful reply replaces _REQUEST with _RESPONSE. A failed reply uses
+# ERROR_RESPONSE.
 REQUEST_TYPES = (
     "LOGIN_REQUEST",
     "LIST_QUIZZES_REQUEST",
@@ -40,7 +40,8 @@ REQUEST_TYPES = (
 
 ERROR_RESPONSE = "ERROR_RESPONSE"
 
-# Events (server -> client, not caused by a request of the receiving client).
+# Events carry an event ID. The client that sent a request can also receive
+# an event, as the host does when starting a quiz.
 EVENT_TYPES = (
     "PLAYER_STATUS_EVENT",
     "ROOM_CLOSED_EVENT",
@@ -147,12 +148,12 @@ class FrameBuffer:
             return None
         length = LENGTH.unpack(self.data[: LENGTH.size])[0]
         if not 1 <= length <= MAX_PAYLOAD:
-            # Checked before waiting for the payload, so a huge advertised
-            # length never makes the receiver buffer that many bytes.
+            # Reject the length as soon as we have the header.
             raise ProtocolError("invalid frame length %d" % length, fatal=True)
         if len(self.data) < LENGTH.size + length:
             return None
         body = bytes(self.data[LENGTH.size : LENGTH.size + length])
+        # Consume the full frame before decoding so a bad payload leaves the next frame intact.
         del self.data[: LENGTH.size + length]
         try:
             message = json.loads(body.decode("utf-8"))
