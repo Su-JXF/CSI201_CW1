@@ -34,9 +34,9 @@ The server prints `SERVER_READY` after the question bank has been validated and 
 socket is open. If the question bank is invalid, the server prints `ERROR: invalid question bank: ...`
 to standard error, exits with status 1 and does not listen. Stop the server with Ctrl+C.
 
-Run the tests:
+Run the tests from the same environment directory. The `-T` option disables the terminal for this non-interactive run.
 
-    docker compose -f compose.yaml --project-directory ../Codes run --rm python -m unittest discover -s tests -v
+    docker compose -f compose.yaml --project-directory ../Codes run --rm -T python -m unittest discover -s tests -v
 
 ## Client commands
 
@@ -54,6 +54,21 @@ Run the tests:
 | `/score` | Show the current leaderboard of your room |
 | `/leave` | Leave your room |
 | `/quit` | Log out and exit (Ctrl+C and end of input also close the client) |
+
+## Play a two-player quiz
+
+1. In Alice's client, enter `/quizzes`, then `/create transport-layer`.
+   Note the room code printed by the client.
+2. In Bob's client, enter `/rooms` and then `/join <room_code>`, using the code shown to Alice.
+   Either player can enter `/players` to check the room membership.
+3. Both players enter `/ready`. Alice, the host, enters `/start`.
+4. When each question opens, each player enters one choice from A to D. After the last
+   question, both clients display the final leaderboard and return to the main menu.
+5. Enter `/quit` in each client, then press Ctrl+C in the server terminal.
+
+If a client cannot connect, check that the server reached `SERVER_READY`, then check the server
+container name, port and Compose project settings in the two launch commands. If a client receives
+`DUPLICATE_USER` or `DUPLICATE_NAME`, use an ID and display name that no active client is using.
 
 ## Rules and assumptions
 
