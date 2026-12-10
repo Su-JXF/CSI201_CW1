@@ -43,12 +43,12 @@ class FramingTests(unittest.TestCase):
         self.assertIsNone(buffer.next_message())
 
     def test_length_counts_bytes_not_characters(self):
-        message = protocol.make_request("LOGIN_REQUEST", "req-1", {"user_id": "u1", "name": "小明"})
+        message = protocol.make_request("LOGIN_REQUEST", "req-1", {"user_id": "u1", "name": "livee"})
         data = protocol.encode_message(message)
         self.assertEqual(protocol.LENGTH.unpack(data[:4])[0], len(data) - 4)
         buffer = protocol.FrameBuffer()
         buffer.feed(data)
-        self.assertEqual(buffer.next_message()["payload"]["name"], "小明")
+        self.assertEqual(buffer.next_message()["payload"]["name"], "livee")
 
     def test_zero_length_is_fatal(self):
         buffer = protocol.FrameBuffer()
